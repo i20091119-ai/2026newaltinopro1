@@ -182,8 +182,9 @@
     const cells = $('cells');
     if (cells.children.length !== cfg.steps) { cells.innerHTML = ''; for (let i = 0; i < cfg.steps; i++) cells.appendChild(document.createElement('i')); }
     Array.from(cells.children).forEach((c, i) => c.classList.toggle('done', i < pos));
-    const pct = 4 + (pos / cfg.steps) * 82;              // 오른쪽 끝 선물 자리는 비워 둔다
-    $('sled').style.left = pct + '%';
+    // 썰매 그림(약 140px)이 왼쪽 끝에서 출발해 오른쪽 선물 그림 바로 앞에서 멈추게
+    const frac = Math.min(1, pos / cfg.steps);
+    $('sled').style.left = `calc((100% - 230px) * ${frac.toFixed(4)} + 6px)`;
     $('leftN').textContent = Math.max(0, cfg.steps - pos);
   }
   function nextProblem() {
@@ -274,7 +275,9 @@
     const ratio = cfg.s2start === cfg.s2min ? 0 : (speed - cfg.s2min) / span;
     $('spdBar').style.width = Math.round(25 + ratio * 75) + '%';
     const n = 1 + Math.round(ratio * 3);
-    $('deer').textContent = '🦌'.repeat(n);
+    // 빠를수록 루돌프가 많이 달린다(1~4마리)
+    $('deer').innerHTML = '<img src="assets/sleigh/reindeer.webp" alt="">'.repeat(n);
+    $('deer').title = '루돌프 ' + n + '마리';
     const atMin = speed <= cfg.s2min;
     $('askQ').disabled = atMin;
     $('askQ').innerHTML = atMin ? '🐢 가장 느린 속도예요!' : '❄ 산타 문제 풀고<br>속도 줄이기';
