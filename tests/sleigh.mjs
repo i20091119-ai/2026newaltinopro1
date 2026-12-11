@@ -190,10 +190,10 @@ await right1(); await W(1800);
 await p.click('#home1'); await W(300);
 ok('진행 중 처음으로는 확인을 거침', await p.isVisible('#altinoConfirm'));
 
-// 저장값이 없으면 한 번 가는 시간은 750ms(⅔ 밖에 못 가던 500ms 의 1.5배)
+// 저장값이 없으면 한 번 가는 시간은 850ms(현장에서 경기장 끝까지 가는 값으로 확인)
 await p.evaluate(() => localStorage.removeItem('altino.sleigh.ms15')); await p.reload(); await W(500);
 await p.mouse.move(g.x + 10, g.y + 10); await p.mouse.down(); await W(1700); await p.mouse.up(); await W(200);
-ok('기본 한 번 가는 시간 = 750ms', (await p.inputValue('#sMs')) === '750' && (await p.textContent('#msNow')).trim() === '750');
+ok('기본 한 번 가는 시간 = 850ms', (await p.inputValue('#sMs')) === '850' && (await p.textContent('#msNow')).trim() === '850');
 
 ok('페이지 오류 없음', errs.length === 0, errs.join(' | '));
 console.log('──────────────'); console.log(`sleigh 앱 시험: ${pass} 통과 / ${fail} 실패`);
