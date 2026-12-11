@@ -169,6 +169,16 @@ await p.click('#testMove'); await W(1700);
 const tm = await p.evaluate(() => window.__tx.filter(v => v !== 0).length);
 ok('시험 주행이 실제로 움직임(창을 내리고)', tm >= 9 && tm <= 12, tm + ' 프레임');
 ok('시험 주행 뒤 설정 창이 다시 뜸', await p.isVisible('#setModal'));
+ok('맞추기 뒤 시간 칸에도 1050', (await p.inputValue('#sMs')) === '1050');
+// 시간을 직접 넣고 ±50 → [시험 주행] 이 그 시간만큼 간다
+await p.fill('#sMs', '400'); await p.click('#msUp'); await p.click('#msUp'); await p.click('#msDown');
+ok('±50 단추로 400 → 450', (await p.inputValue('#sMs')) === '450');
+await p.evaluate(() => { window.__tx.length = 0; window.__txFrames.length = 0; });
+await p.click('#testMove'); await W(1200);
+ok('직접 넣은 450ms 가 저장됨', await p.evaluate(() => localStorage.getItem('altino.sleigh.ms15') === '450'));
+const tm2 = await p.evaluate(() => window.__tx.filter(v => v !== 0).length);
+ok('450ms 시험 주행은 1050ms 보다 짧게 감(4~6 프레임)', tm2 >= 4 && tm2 <= 6, tm2 + ' 프레임');
+await p.fill('#sMs', '1050');
 await p.fill('#s2Start', '9999'); await p.click('#setClose'); await W(200);
 ok('설정값은 범위로 잘림(9999 → 900)', await p.evaluate(() => localStorage.getItem('altino.sleigh.s2start') === '900'));
 
@@ -179,6 +189,11 @@ await p.click('.lv[data-lv="1"]'); await W(300);
 await right1(); await W(1800);
 await p.click('#home1'); await W(300);
 ok('진행 중 처음으로는 확인을 거침', await p.isVisible('#altinoConfirm'));
+
+// 저장값이 없으면 한 번 가는 시간은 750ms(⅔ 밖에 못 가던 500ms 의 1.5배)
+await p.evaluate(() => localStorage.removeItem('altino.sleigh.ms15')); await p.reload(); await W(500);
+await p.mouse.move(g.x + 10, g.y + 10); await p.mouse.down(); await W(1700); await p.mouse.up(); await W(200);
+ok('기본 한 번 가는 시간 = 750ms', (await p.inputValue('#sMs')) === '750' && (await p.textContent('#msNow')).trim() === '750');
 
 ok('페이지 오류 없음', errs.length === 0, errs.join(' | '));
 console.log('──────────────'); console.log(`sleigh 앱 시험: ${pass} 통과 / ${fail} 실패`);

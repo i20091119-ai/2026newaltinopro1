@@ -293,10 +293,13 @@
     <h3>⚙ 강사용 설정 <span class="lead" style="display:inline" id="setRobot"></span></h3>
     <div class="setgrid">
       <div class="box">
-        <h4>① 15cm 맞추기 — 로봇마다 한 번</h4>
-        <p class="note">로봇을 바닥에 놓고 [시험 주행] → 자로 실제로 간 거리를 재서 적고 [맞추기]. 15cm 에 가까워질 때까지 반복해요.</p>
+        <h4>① 한 번에 가는 거리 — 로봇마다 한 번</h4>
+        <p class="note">로봇을 바닥에 놓고 [시험 주행] → 자로 실제로 간 거리를 재서 적고 [맞추기]. 15cm 에 가까워질 때까지 반복해요.
+          경기장 끝까지 못 가면 시간을 늘리세요(예: ⅔ 밖에 못 가면 1.5배).</p>
+        <div class="row"><label style="flex:1">한 번 가는 시간(ms) <input id="sMs" type="number" min="100" max="4000" step="10"></label>
+          <button class="btn mini ghost" id="msDown" type="button">−50</button><button class="btn mini ghost" id="msUp" type="button">+50</button></div>
         <div class="row"><button class="btn mini" id="testMove">▶ 시험 주행</button>
-          <span>지금 <b id="msNow">0</b>ms</span></div>
+          <span class="note">지금 <b id="msNow">0</b>ms</span></div>
         <label>실제로 간 거리(cm) <input id="measCm" type="number" inputmode="decimal" min="1" max="200" step="0.5" placeholder="예: 12"></label>
         <div class="row"><button class="btn mini gold" id="applyCm">맞추기</button><span class="note" id="calMsg"></span></div>
       </div>

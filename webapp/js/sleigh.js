@@ -13,7 +13,8 @@
 
   // ── 설정 (강사용 화면에서 바꿈 · 이 태블릿에 저장) ────────────────────
   // ms15 는 실측 전 추정값이다. 행사 전에 로봇마다 '15cm 맞추기'를 해야 한다.
-  const DEF = { ms15: 500, steps: 10, s1speed: 400, stopDist: 220, s2start: 650, s2step: 100, s2min: 350 };
+  //   (2026-12-11 현장: 500ms 로는 10칸을 다 가도 경기장의 ⅔ 밖에 못 갔다 → 1.5배인 750ms 로 올림)
+  const DEF = { ms15: 750, steps: 10, s1speed: 400, stopDist: 220, s2start: 650, s2step: 100, s2min: 350 };
   const LIM = { ms15: [100, 4000], steps: [2, 40], s1speed: [330, 600], stopDist: [60, 600], s2start: [330, 900], s2step: [10, 300], s2min: [330, 900] };
   const cfg = {};
 
@@ -246,7 +247,7 @@
   kit.block($('setModal'));
   let gearTimer = 0;
   kit.hold($('gear'), () => { gearTimer = setTimeout(openSet, 1500); }, () => clearTimeout(gearTimer));
-  const FIELDS = { sSteps: 'steps', sSpeed: 's1speed', sStop: 'stopDist', s2Start: 's2start', s2Step: 's2step', s2Min: 's2min' };
+  const FIELDS = { sMs: 'ms15', sSteps: 'steps', sSpeed: 's1speed', sStop: 'stopDist', s2Start: 's2start', s2Step: 's2step', s2Min: 's2min' };
   function openSet() {
     kit.stop();
     for (const [id, k] of Object.entries(FIELDS)) $(id).value = cfg[k];
@@ -274,7 +275,7 @@
     $('setModal').classList.add('hidden');
     kit.toast(`시험 주행 — ${cfg.ms15}ms`);
     const r = await moveStep({ ignoreFront: true });
-    $('setModal').classList.remove('hidden');
+    $('setModal').classList.remove('hidden'); $('msNow').textContent = cfg.ms15;
     $('calMsg').textContent = r === 'ok' ? '자로 재서 거리를 적어 주세요' : r === 'nocon' ? '로봇이 연결되지 않았어요' : '중간에 멈췄어요 — 다시 해 주세요';
   });
   $('applyCm').addEventListener('click', () => {
@@ -282,9 +283,13 @@
     if (!(cm > 0)) { $('calMsg').textContent = '간 거리(cm)를 적어 주세요'; return; }
     const ms = Math.round(Math.min(LIM.ms15[1], Math.max(LIM.ms15[0], cfg.ms15 * 15 / cm)));
     kit.store.set('ms15', ms); loadCfg();
-    $('msNow').textContent = cfg.ms15; $('measCm').value = '';
+    $('msNow').textContent = cfg.ms15; $('sMs').value = cfg.ms15; $('measCm').value = '';
     $('calMsg').textContent = `${cm}cm → ${ms}ms 로 맞췄어요. 한 번 더 시험해 보세요`;
   });
+  // ±50ms — 경기장에서 바로 늘리고 줄이기(저장은 [시험 주행]·[저장하고 닫기] 때)
+  const nudgeMs = (d) => { const v = Number($('sMs').value) || cfg.ms15; $('sMs').value = Math.min(LIM.ms15[1], Math.max(LIM.ms15[0], v + d)); };
+  $('msDown').addEventListener('click', () => nudgeMs(-50));
+  $('msUp').addEventListener('click', () => nudgeMs(50));
   $('dotCal').addEventListener('click', () => { $('setModal').classList.add('hidden'); kit.dot.calibrate(); });
   $('resetSet').addEventListener('click', async () => {
     if (!(await kit.confirm({ title: '설정을 처음값으로?', lines: ['15cm 맞춘 값도 처음값으로 돌아가요.'], okText: '처음값으로', danger: true }))) return;
