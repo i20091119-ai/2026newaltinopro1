@@ -170,12 +170,10 @@ ok('시험 주행 뒤 설정 창이 다시 뜸', await p.isVisible('#setModal'))
 await p.fill('#s2Start', '9999'); await p.click('#setClose'); await W(200);
 ok('설정값은 범위로 잘림(9999 → 900)', await p.evaluate(() => localStorage.getItem('altino.sleigh.s2start') === '900'));
 
-// 유치원: 그림 문제
-await p.click('.lv[data-lv="0"]'); await W(300);
-const kq = await qOf('#choices');
-ok('유치원 문제는 그림', /[🎁⭐🦌🎄🍪🔔]/u.test(kq), kq);
-ok('유치원 문제의 답은 5 이하', solve1(kq) <= 5, kq);
-ok('유치원 보기에 0 이 없음', await p.evaluate(() => [...document.querySelectorAll('#choices button')].every(b => b.textContent.trim() !== '0')));
+// 유치원 단추는 뺐다(현장 요청) — 1·2학년으로 진행 중 처음으로 확인
+ok('처음 화면에 유치원 단추가 없음', (await p.$$('.lv[data-lv="0"]')).length === 0 && !(await p.textContent('#scrHome')).includes('유치원'));
+ok('난이도 단추는 3개(1·2 / 3·4 / 5·6학년)', (await p.$$('.lv')).length === 3);
+await p.click('.lv[data-lv="1"]'); await W(300);
 await right1(); await W(1800);
 await p.click('#home1'); await W(300);
 ok('진행 중 처음으로는 확인을 거침', await p.isVisible('#altinoConfirm'));
