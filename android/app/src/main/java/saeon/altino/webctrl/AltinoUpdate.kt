@@ -27,6 +27,11 @@ import java.net.URL
  *   ⚠ 태그를 버전마다 새로 만드는 이유: 고정 태그(latest)면 다운로드 URL이 같아서
  *     CDN이 옛 apk 를 캐시해 내려줄 수 있다. 버전마다 URL이 달라지면 그 위험이 없다.
  *
+ * 제품 갈래(flavor)마다 자기 릴리스만 본다 — 문자열 update_tag_prefix:
+ *   exhibit(체험관) "v"        → /releases/latest (예전 그대로. 썰매 릴리스는 latest 가 아니게 올린다)
+ *   sleigh(썰매)    "sleigh-v" → /releases 목록(최신순)에서 태그가 sleigh-v 로 시작하는 첫 릴리스
+ *   ⚠ 썰매 앱이 latest 를 보면 체험관 apk 를 받아 '다른 앱'으로 깔려 버린다. 그래서 갈래별로 나눴다.
+ *
  * JS 인터페이스(window.AltinoUpdate):
  *   info()                 {"code":63,"name":"1.0.63","canInstall":true}
  *   check()                → __altinoOnUpdate({ok,newer,code,name,notes,url,size}) 또는 {ok:false,error}
@@ -42,11 +47,17 @@ class AltinoUpdate(
         private const val TAG = "AltinoUpdate"
         private const val REPO = "i20091119-ai/2026newaltinopro1"
         private const val API_LATEST = "https://api.github.com/repos/$REPO/releases/latest"
+        private const val API_LIST = "https://api.github.com/repos/$REPO/releases?per_page=30"
         private const val RELEASES_PAGE = "https://github.com/$REPO/releases/latest"
+        private const val RELEASES_ALL = "https://github.com/$REPO/releases"
         private const val TIMEOUT = 15_000
     }
 
     @Volatile private var busy = false
+
+    /** 이 앱 갈래의 릴리스 태그 앞부분 ("v" = 체험관, "sleigh-v" = 썰매) */
+    private val tagPrefix: String = try { act.getString(R.string.update_tag_prefix) } catch (e: Exception) { "v" }
+    private val isMainLine get() = tagPrefix == "v"
 
     // ── JS 로 결과 보내기 ──────────────────────────────────────────────
     private fun emit(fn: String, o: JSONObject) {
@@ -89,7 +100,7 @@ class AltinoUpdate(
 
     @JavascriptInterface
     fun openReleasePage() {
-        try { act.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_PAGE))) } catch (e: Exception) {}
+        try { act.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(if (isMainLine) RELEASES_PAGE else RELEASES_ALL))) } catch (e: Exception) {}
     }
 
     // ── 1) 최신 버전 조회 ──────────────────────────────────────────────
@@ -99,9 +110,17 @@ class AltinoUpdate(
         busy = true
         Thread {
             try {
-                val body = httpText(API_LATEST)
-                val rel = JSONObject(body)
-                val tag = rel.optString("tag_name", "")            // v1.0.63
+                val rel: JSONObject = if (isMainLine) JSONObject(httpText(API_LATEST)) else {
+                    // 목록은 최신순 — 이 갈래 태그로 시작하는 첫 릴리스
+                    val list = org.json.JSONArray(httpText(API_LIST))
+                    var found: JSONObject? = null
+                    for (i in 0 until list.length()) {
+                        val r = list.getJSONObject(i)
+                        if (!r.optBoolean("draft") && r.optString("tag_name").startsWith(tagPrefix)) { found = r; break }
+                    }
+                    found ?: throw Exception("이 앱의 릴리스를 찾지 못했어요($tagPrefix)")
+                }
+                val tag = rel.optString("tag_name", "")            // v1.0.63 / sleigh-v1.0.80
                 val code = Regex("(\\d+)\\s*$").find(tag)?.groupValues?.get(1)?.toLongOrNull()
                     ?: throw Exception("릴리스 태그를 이해하지 못했어요: $tag")
                 var url = ""; var size = 0L; var fname = "altino.apk"
@@ -118,7 +137,7 @@ class AltinoUpdate(
                     .put("ok", true)
                     .put("newer", code > currentCode())
                     .put("code", code)
-                    .put("name", tag.removePrefix("v"))
+                    .put("name", tag.removePrefix(tagPrefix))
                     .put("notes", rel.optString("body", "").take(600))
                     .put("size", size)
                     .put("file", fname)
