@@ -25,6 +25,8 @@ const SHARED_GLOBS = [
   // 체험관 현장 앱(검증 끝난 코드) — 주제 앱 작업에서 건드리지 않는다
   'webapp/home.html', 'webapp/mode1.html', 'webapp/tag.html', 'webapp/park.html', 'webapp/index.html',
   'webapp/js/code.js', 'webapp/js/tag.js', 'webapp/js/park.js', 'webapp/js/update.js',
+  // 행사용 앱(겨울수학왕국 루돌프 썰매)
+  'webapp/sleigh.html', 'webapp/js/sleigh.js', 'tests/sleigh.mjs',
 ];
 const SHARED_DIRS = ['android', '.github', 'webapp/fonts', 'webapp/sounds'];
 const SOUND_OK = new Set([37, 39, 41, 42, 44, 46, 48, 49]);   // 실측된 8음

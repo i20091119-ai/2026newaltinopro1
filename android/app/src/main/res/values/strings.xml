@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">수학SW체험활동</string>
+    <!-- 앱이 처음 여는 화면(webapp/ 안). 썰매 앱은 src/sleigh/res 에서 덮어쓴다 -->
+    <string name="start_page" translatable="false">home.html</string>
 </resources>

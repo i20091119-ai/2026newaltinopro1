@@ -47,11 +47,19 @@ jobs:
         # buildNumber: 실행번호를 versionCode 로 사용 → 기기에서 '업데이트'로 인식됨
         run: ./gradlew assembleDebug --no-daemon --stacktrace -PbuildNumber=${{ github.run_number }}
 
+      # assembleDebug 가 앱 두 개를 만든다: exhibit(체험관) · sleigh(루돌프 썰매, 겨울수학왕국)
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: altino-webctrl-apk-v1.0.${{ github.run_number }}
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/exhibit/debug/app-exhibit-debug.apk
+          if-no-files-found: error
+
+      - name: Upload sleigh APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: altino-sleigh-apk-v1.0.${{ github.run_number }}
+          path: android/app/build/outputs/apk/sleigh/debug/app-sleigh-debug.apk
           if-no-files-found: error
 
       # 앱 안 '업데이트 확인' 버튼이 읽는 배포처.
@@ -64,7 +72,7 @@ jobs:
           RUN: ${{ github.run_number }}
         run: |
           set -e
-          SRC=android/app/build/outputs/apk/debug/app-debug.apk
+          SRC=android/app/build/outputs/apk/exhibit/debug/app-exhibit-debug.apk
           OUT="altino-v1.0.${RUN}.apk"
           cp "$SRC" "$OUT"
           NOTES=$(git log -1 --pretty=%B)
@@ -72,3 +80,10 @@ jobs:
             --title "알티노 태블릿 앱 v1.0.${RUN}" \
             --notes "$NOTES" \
             --latest
+          # 루돌프 썰매 앱은 별도 릴리스로. ⚠ --latest=false — 체험관 앱의 '업데이트 확인'은
+          #   /releases/latest 의 첫 .apk 를 받으므로, 썰매 릴리스가 latest 가 되면 체험관 태블릿에 썰매 앱이 깔린다.
+          cp android/app/build/outputs/apk/sleigh/debug/app-sleigh-debug.apk "sleigh-v1.0.${RUN}.apk"
+          gh release create "sleigh-v1.0.${RUN}" "sleigh-v1.0.${RUN}.apk" \
+            --title "루돌프 썰매 앱 v1.0.${RUN} (겨울수학왕국)" \
+            --notes "겨울수학왕국 '루돌프 자율주행 썰매' 부스 전용 앱. 체험관 앱(수학SW체험활동)과 따로 설치됩니다." \
+            --latest=false

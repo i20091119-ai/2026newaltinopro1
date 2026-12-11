@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">루돌프 썰매</string>
+    <string name="start_page" translatable="false">sleigh.html</string>
+</resources>

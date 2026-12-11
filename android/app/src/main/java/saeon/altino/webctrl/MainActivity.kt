@@ -90,7 +90,7 @@ class MainActivity : AppCompatActivity() {
         })
 
         requestBtPermsIfNeeded()
-        web.loadUrl("file:///android_asset/webapp/home.html")
+        web.loadUrl("file:///android_asset/webapp/" + getString(R.string.start_page))
     }
 
     /** BLE 스캔에 필요한 런타임 권한 요청.

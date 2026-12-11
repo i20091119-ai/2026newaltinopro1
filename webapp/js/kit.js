@@ -80,7 +80,8 @@
 
   function create(opts) {
     const o = opts || {};
-    if (!/^t\d{2}$/.test(o.appId || '')) throw new Error('AltinoKit: appId 는 t00~t15 형식이어야 합니다');
+    // 주제 앱은 t00~t15, 행사용 앱은 영문 소문자 이름(예: 'sleigh')
+    if (!/^(t\d{2}|[a-z][a-z0-9]{2,15})$/.test(o.appId || '')) throw new Error('AltinoKit: appId 는 t00~t15 또는 영문 소문자 이름이어야 합니다');
     if (created) throw new Error('AltinoKit: 한 화면에 kit 은 하나만 만들 수 있습니다');
     created = true;
 

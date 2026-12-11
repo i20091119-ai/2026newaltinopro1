@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const app = process.argv[2];
-if (!/^t\d{2}$/.test(app || '')) { console.error('사용법: node tests/smoke.mjs t07'); process.exit(2); }
+if (!/^(t\d{2}|[a-z][a-z0-9]{2,15})$/.test(app || '')) { console.error('사용법: node tests/smoke.mjs t07'); process.exit(2); }
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = path.join(ROOT, 'webapp');
 const STUB = fs.readFileSync(path.join(ROOT, 'tests', 'stub.js'), 'utf8');
@@ -114,17 +114,22 @@ const clearTx = (p) => p.evaluate(() => { window.__tx.length = 0; });
   const r = await p.evaluate(async () => {
     const kit = window.__altinoKit; let loops = 0;
     const feeder = setInterval(() => window.__feed({}), 80);
-    kit.run(async (rr) => { while (rr.alive()) { loops++; rr.drive(300, 0); if (!await rr.sleep(200)) return; } });
+    kit.run(async (rr) => { while (rr.alive()) { loops++; rr.drive(300, 0); if (!await rr.sleep(40)) return; } });
     await new Promise(z => setTimeout(z, 250));
     kit.stop();
     const ok2 = kit.run(async (rr) => { while (rr.alive()) { rr.drive(-300, 0); if (!await rr.sleep(100)) return; } });
+    const loopsAtRestart = loops;
     window.__tx.length = 0;
     await new Promise(z => setTimeout(z, 700));
     const after = window.__tx.slice();
     kit.stop(); clearInterval(feeder);
-    return { ok2, after };
+    return { ok2, after, oldRan: loops - loopsAtRestart };
   });
   ok('S5 정지 → 바로 재출발이 가능', r.ok2 === true);
+  // 옛 루프가 재출발 뒤에 한 번이라도 다시 돌았는지 직접 센다.
+  //   전송값(+300 섞임)만 보면 두 루프가 쓰는 시점에 따라 잡히기도 안 잡히기도 해서,
+  //   버그가 있어도 4번 중 1번꼴로 통과했다(2026-12 변이 시험으로 발견) — 이 항목은 항상 잡는다.
+  ok('S5 옛 루프는 재출발 뒤 다시 돌지 않음', r.oldRan === 0, '옛 루프가 ' + r.oldRan + '번 더 돎');
   // 새 루프는 −300(처음엔 킥 −400). 옛 루프가 살아 있으면 +300 이 섞인다.
   ok('S5 옛 루프(+300)가 새 루프를 덮지 않음', r.after.length > 0 && r.after.every(v => v <= 0), JSON.stringify(r.after));
   ok('S5 새 루프는 원래 속도(−300)로 안정', r.after.slice(-2).every(v => v === -300), JSON.stringify(r.after.slice(-3)));
