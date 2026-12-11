@@ -62,7 +62,7 @@
   #scrHome{flex:1;display:grid;grid-template-columns:1.05fr 1fr;gap:16px;min-height:0}
   .hero{display:flex;flex-direction:column;justify-content:center;gap:12px;color:#fff;padding-left:8px}
   .hero .art{font-size:5.2rem;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
-  .hero .art img{height:clamp(110px,20vh,170px);display:block}
+  .hero .art img{height:clamp(120px,24vh,200px);display:block}
   .brand .deerImg{height:46px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
   .hero h2{font-size:3rem;margin:0;line-height:1.1;text-shadow:0 4px 0 rgba(0,0,0,.25)}
   .hero h2 em{font-style:normal;color:var(--gold)}
@@ -144,6 +144,7 @@
   .sheet{background:var(--card);border-radius:24px;padding:28px 30px 24px;width:min(760px,94vw);text-align:center;position:relative;overflow:hidden;box-shadow:var(--shadow)}
   .sheet::before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(135deg,var(--green) 0 14px,#fff 14px 28px)}
   .sheet h3{margin:6px 0 4px;font-size:1.2rem;color:var(--green2)}
+  .sheet h3 .santaImg{height:60px;vertical-align:middle;margin-right:8px}
   .sheet .q{font-size:1.75rem;margin:10px 0 18px}
   .set{width:min(980px,96vw);text-align:left;max-height:94vh}
   .set h3{margin:4px 0 10px}
@@ -180,7 +181,7 @@
   <section id="scrHome">
     <div class="hero">
       <span class="logo big"><img src="assets/gnmc-logo.png" alt="경상남도교육청 경남수학문화관"></span>
-      <div class="art"><img src="assets/sleigh/sleigh.webp" alt="산타 썰매"></div>
+      <div class="art"><img src="assets/sleigh/mascot-sleigh.webp" alt="문화관 친구가 탄 썰매"></div>
       <h2>산타의 <em>썰매</em>를<br>움직여 볼까요?</h2>
       <ul class="howto">
         <li><b>①</b>수학 문제를 맞히면 썰매가 <b style="margin:0">15cm</b> 앞으로 가요.</li>
@@ -204,7 +205,7 @@
         <h2>1단계 · 선물 실으러 가요! <span class="lead" style="display:inline">문제를 맞히면 썰매가 15cm 앞으로</span></h2>
         <div class="left">🎁 선물까지 <b id="leftN">10</b>칸</div>
       </div>
-      <div class="lane"><div class="cells" id="cells"></div><div class="goal"><img src="assets/sleigh/gift.webp" alt="선물"></div><div class="sled" id="sled"><img src="assets/sleigh/sleigh.webp" alt="썰매"></div></div>
+      <div class="lane"><div class="cells" id="cells"></div><div class="goal"><img src="assets/sleigh/gift.webp" alt="선물"></div><div class="sled" id="sled"><img src="assets/sleigh/mascot-sleigh.webp" alt="썰매"></div></div>
     </div>
     <div class="s1body">
       <div class="card quiz" id="quizCard">
@@ -226,7 +227,7 @@
   <!-- 선물 싣기 -->
   <section id="scrLoad" class="center hidden">
     <div class="card bigcard">
-      <div class="art"><img src="assets/sleigh/gift.webp" alt=""><img src="assets/sleigh/sleigh.webp" alt=""></div>
+      <div class="art"><img src="assets/sleigh/gift.webp" alt=""><img src="assets/sleigh/mascot-sleigh.webp" alt=""></div>
       <h2>선물을 썰매에 실어요!</h2>
       <p>썰매에 선물을 싣고, <b>옆 경기장 출발선</b>으로 썰매를 옮겨 주세요.</p>
       <p class="lead">2단계: 장애물을 피해 도착 지점까지 직접 조종해요. 산타 문제를 맞히면 썰매가 느려져서 조종이 쉬워져요.</p>
@@ -264,7 +265,7 @@
   <!-- 완료 -->
   <section id="scrDone" class="center hidden">
     <div class="card bigcard">
-      <div class="art"><img src="assets/sleigh/reindeer.webp" alt=""></div>
+      <div class="art"><img src="assets/sleigh/mascot.webp" alt=""></div>
       <h2>선물 배달 성공!</h2>
       <div class="stamp"><img src="assets/sleigh/stamp.webp" alt=""><b>참 잘했어요</b></div>
       <p><b>선생님께 도장을 받으세요!</b></p>
@@ -278,7 +279,7 @@
 <!-- 산타 문제 창 (떠 있는 동안 썰매는 멈춘다) -->
 <div class="modal hidden" id="qModal">
   <div class="sheet">
-    <h3>🎅 산타 문제</h3>
+    <h3><img class="santaImg" src="assets/sleigh/sleigh.webp" alt="">산타 문제</h3>
     <p class="q" id="mqText">?</p>
     <div class="choices" id="mChoices" style="margin:0 auto"></div>
     <p class="msg" id="mqMsg" style="margin-top:12px"></p>
