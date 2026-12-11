@@ -21,95 +21,9 @@
   const GIFT = [0x24, 0x18, 0xFF, 0x99, 0xFF, 0x99, 0x99, 0xFF];
 
   // ── 문제 ─────────────────────────────────────────────────────────
-  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const MINUS = '−', TIMES = '×', DIV = '÷';
-
-  // 1단계 — 난이도별로 그 자리에서 만든다(답은 코드가 계산하므로 틀릴 수 없다)
-  function makeProblem(lv) {
-    if (lv === 0) {
-      const em = pick(['🎁', '⭐', '🦌', '🎄', '🍪', '🔔']);
-      // 유아가 많이 온다 — 5 이하의 수만, 그림으로
-      if (Math.random() < 0.6) { const n = ri(1, 5); return { q: em.repeat(n), sub: '몇 개일까요?', a: n, pic: true }; }
-      const a = ri(1, 3), b = ri(1, 5 - a);
-      return { q: em.repeat(a) + ' + ' + em.repeat(b), sub: '모두 몇 개일까요?', a: a + b, pic: true };
-    }
-    if (lv === 1) {
-      if (Math.random() < 0.5) { const a = ri(2, 9), b = ri(2, 9); return { q: `${a} + ${b} = ?`, a: a + b }; }
-      const b = ri(1, 9), c = ri(1, 9); return { q: `${b + c} ${MINUS} ${b} = ?`, a: c };
-    }
-    if (lv === 2) {
-      const t = Math.random();
-      if (t < 0.4) { const a = ri(2, 9), b = ri(2, 9); return { q: `${a} ${TIMES} ${b} = ?`, a: a * b }; }
-      if (t < 0.7) { const b = ri(2, 9), c = ri(2, 9); return { q: `${b * c} ${DIV} ${b} = ?`, a: c }; }
-      const a = ri(11, 49), b = ri(3, 9); return { q: `${a} + ${b} = ?`, a: a + b };
-    }
-    const t = Math.random();
-    if (t < 0.3) { const a = ri(11, 25), b = ri(2, 5); return { q: `${a} ${TIMES} ${b} = ?`, a: a * b }; }
-    if (t < 0.55) { const b = ri(3, 9), c = ri(6, 12); return { q: `${b * c} ${DIV} ${b} = ?`, a: c }; }
-    if (t < 0.8) { const a = ri(1, 6), b = ri(1, 6), c = ri(2, 4); return { q: `(${a} + ${b}) ${TIMES} ${c} = ?`, a: (a + b) * c }; }
-    const a = ri(2, 9), b = ri(2, 9), c = ri(1, 9); return { q: `${a} ${TIMES} ${b} ${MINUS} ${c} = ?`, a: a * b - c };
-  }
-
-  // 2단계 — 산타·겨울 상식 문제(쉽게). 답은 손으로 확인했다.
-  // 유치원 — 글을 못 읽어도 보호자가 한 줄 읽어 주면 그림을 세어 답할 수 있게
-  //   (2026-12 겨울수학왕국: 현장 요청으로 처음 화면에서 유치원 단추를 뺌. 다시 쓰려면 sleigh.html 에 data-lv="0" 단추만 되살리면 된다)
-  const SANTA_KIDS = [
-    { q: '🦌🦌🦌 루돌프는 몇 마리일까요?', a: 3 },
-    { q: '🎁🎁🎁🎁 선물은 몇 개일까요?', a: 4 },
-    { q: '🎅🎅 산타 할아버지는 몇 명일까요?', a: 2 },
-    { q: '⛄ 눈사람은 몇 개일까요?', a: 1 },
-    { q: '🔔🔔🔔🔔🔔 종은 몇 개일까요?', a: 5 },
-    { q: '🎄🎄 트리는 몇 그루일까요?', a: 2 },
-    { q: '🧦🧦🧦 양말은 몇 짝일까요?', a: 3 },
-    { q: '🍪🍪🍪🍪 쿠키는 몇 개일까요?', a: 4 },
-    { q: '🎁 + 🎁 선물은 모두 몇 개일까요?', a: 2 },
-    { q: '🦌🦌 + 🦌 루돌프는 모두 몇 마리일까요?', a: 3 },
-  ];
-  const SANTA_EASY = [
-    { q: '루돌프 한 마리는 다리가 4개예요. 루돌프 2마리의 다리는 모두 몇 개?', a: 8 },
-    { q: '크리스마스는 12월 며칠일까요?', a: 25 },
-    { q: '루돌프 3마리의 빨간 코는 모두 몇 개?', a: 3 },
-    { q: '썰매에 선물이 5개 있었는데 2개를 배달했어요. 남은 선물은 몇 개?', a: 3 },
-    { q: '트리에 별 1개와 방울 4개를 달았어요. 장식은 모두 몇 개?', a: 5 },
-    { q: '눈사람 1개에 눈덩이 2개가 필요해요. 눈사람 3개를 만들려면 눈덩이 몇 개?', a: 6 },
-    { q: '양말 한 켤레는 2짝이에요. 양말 2켤레는 모두 몇 짝?', a: 4 },
-    { q: '산타 모자 1개에 방울이 1개 달려 있어요. 모자 6개의 방울은 모두 몇 개?', a: 6 },
-    { q: '일주일은 며칠일까요?', a: 7 },
-    { q: '쿠키 6개를 루돌프 2마리가 똑같이 나눠 먹으면 한 마리가 몇 개?', a: 3 },
-    { q: '별 ⭐ 모양의 뾰족한 끝은 몇 개일까요?', a: 5 },
-    { q: '세모 모양 트리 🔺 의 꼭짓점은 몇 개일까요?', a: 3 },
-  ];
-  const SANTA_HARD = [
-    { q: '오늘은 12월 12일! 크리스마스(12월 25일)까지 며칠 남았을까요?', a: 13 },
-    { q: '루돌프 4마리의 다리는 모두 몇 개?', a: 16 },
-    { q: '산타가 집 6곳에 선물을 3개씩 놓았어요. 선물은 모두 몇 개?', a: 18 },
-    { q: '선물 24개를 썰매 4대에 똑같이 나눠 실으면 한 대에 몇 개?', a: 6 },
-    { q: '눈송이(눈 결정)의 가지는 보통 몇 개일까요?', a: 6 },
-    { q: '1년은 몇 달일까요?', a: 12 },
-    { q: '12월은 며칠까지 있을까요?', a: 31 },
-    { q: '크리스마스 이브는 12월 며칠일까요?', a: 24 },
-    { q: '루돌프 8마리가 2마리씩 짝을 지어 썰매를 끌어요. 모두 몇 짝?', a: 4 },
-    { q: '쿠키 20개 중 산타가 7개, 루돌프가 5개를 먹었어요. 남은 쿠키는?', a: 8 },
-    { q: '양말 5켤레는 모두 몇 짝일까요?', a: 10 },
-    { q: '트리 방울이 한 줄에 5개씩 4줄 있어요. 방울은 모두 몇 개?', a: 20 },
-    { q: '별 모양 쿠키는 뾰족한 끝이 5개예요. 쿠키 3개면 끝은 모두 몇 개?', a: 15 },
-    { q: '문제 하나를 맞히면 썰매가 15cm 가요. 4문제를 맞히면 몇 cm 갈까요?', a: 60 },
-  ];
-
-  // 보기 3개: 정답 + 가까운 수 2개(min 이상, 겹치지 않게)
-  function choicesFor(a, min) {
-    const lo = min || 0;
-    const steps = a >= 20 ? [1, 2, 10] : [1, 2];
-    const set = new Set([a]);
-    let guard = 0;
-    while (set.size < 3 && guard++ < 50) {
-      const d = pick(steps) * (Math.random() < 0.5 ? -1 : 1), v = a + d;
-      if (v >= lo) set.add(v);
-    }
-    for (let v = a + 1; set.size < 3; v++) set.add(v);
-    return Array.from(set).sort(() => Math.random() - 0.5);
-  }
+  // 문제 만들기는 js/sleigh-problems.js (유형을 돌려 가며 내고, 숫자는 매번 새로 뽑는다)
+  // 유치원 단계는 뺐다 — 별관 수학어드벤처관은 유치원생이 들어오지 않는다(2026-12 현장 확인)
+  const P = window.SleighProblems;
 
   // ── kit ─────────────────────────────────────────────────────────
   let tickWaiters = [];
@@ -170,7 +84,7 @@
   document.querySelectorAll('.lv').forEach((b) => b.addEventListener('click', () => { level = +b.dataset.lv; startS1(); }));
 
   // ── 1단계 ───────────────────────────────────────────────────────
-  let pos = 0, cur = null, moving = false, pendingMove = false, lastQ = '';
+  let pos = 0, cur = null, moving = false, pendingMove = false;
   function startS1() {
     pos = 0; pendingMove = false; moving = false;
     show('scrS1');
@@ -189,19 +103,15 @@
     $('leftN').textContent = Math.max(0, cfg.steps - pos);
   }
   function nextProblem() {
-    let p, guard = 0;
-    do { p = makeProblem(level); } while (p.q === lastQ && guard++ < 10);
-    lastQ = p.q; cur = p;
+    const p = P.stage1(level); cur = p;
     $('qTag').textContent = p.sub ? '🎄 ' + p.sub : '🎄 계산해 봐요';
     $('qText').textContent = p.q;
-    $('qText').classList.toggle('pic', !!p.pic);
-    $('qText').classList.toggle('small', !!p.pic && [...p.q].length > 9);
     $('qMsg').textContent = '';
-    renderChoices($('choices'), p.a, onAnswer1, p.pic ? 1 : 0);   // 그림 세기에 '0개' 보기는 안 낸다
+    renderChoices($('choices'), p.a, onAnswer1, 0);
   }
   function renderChoices(box, ans, cb, min) {
     box.innerHTML = '';
-    choicesFor(ans, min).forEach((v) => {
+    P.choicesFor(ans, min).forEach((v) => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = v;
       b.addEventListener('click', () => cb(b, v === ans));
       box.appendChild(b);
@@ -287,15 +197,15 @@
 
   // 산타 문제 창 — 떠 있는 동안 kit 이 썰매를 멈춘다(S2)
   kit.block($('qModal'));
-  let mq = null, lastMq = '';
+  let mq = null;
+  // 자동 시험(tests/sleigh.mjs)이 정답 단추를 찾을 때만 쓴다 — 화면에는 안 나온다
+  window.__sleighAnswer = () => ({ s1: cur ? cur.a : null, s2: mq ? mq.a : null });
   $('askQ').addEventListener('click', () => {
     if (speed <= cfg.s2min) return;
-    const pool = level === 0 ? SANTA_KIDS : level === 1 ? SANTA_EASY : SANTA_EASY.concat(SANTA_HARD, SANTA_HARD);
-    let p, guard = 0;
-    do { p = pick(pool); } while (p.q === lastMq && guard++ < 10);
-    mq = p; lastMq = p.q;
+    const p = P.santa(level); mq = p;
+    $('mqFact').textContent = p.fact || ''; $('mqFact').classList.toggle('hidden', !p.fact);   // 산타 역사 한 줄
     $('mqText').textContent = p.q; $('mqMsg').textContent = '';
-    renderChoices($('mChoices'), p.a, onAnswer2, level === 0 ? 1 : 0);
+    renderChoices($('mChoices'), p.a, onAnswer2, 0);
     fwd = 0; steer = 0; kit.drive(0, 0);
     $('qModal').classList.remove('hidden');
     kit.signal('notice');
@@ -305,7 +215,7 @@
     btn.classList.add('right');
     document.querySelectorAll('#mChoices button').forEach((b) => { b.disabled = true; });
     const before = speed;
-    speed = Math.max(cfg.s2min, speed - cfg.s2step * (level === 0 ? 2 : 1));   // 유아는 두 칸씩 — 두 문제면 가장 느리게
+    speed = Math.max(cfg.s2min, speed - cfg.s2step);
     $('mqMsg').textContent = `정답! 속도 ${before} → ${speed} 🦌`;
     kit.signal('success');
     setTimeout(() => { $('qModal').classList.add('hidden'); drawSpeed(); kit.dot.number(Math.round(speed / 100)); }, 1100);

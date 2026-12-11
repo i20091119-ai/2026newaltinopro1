@@ -41,12 +41,15 @@ async function clickRight(box, a) {
   for (const b of await p.$$(box + ' button')) if ((await b.textContent()).trim() === String(a)) { await b.click(); return a; }
   return null;
 }
-const solve1 = (q) => {
-  if (/[🎁⭐🦌🎄🍪🔔]/u.test(q)) return [...q.replace(/[^🎁⭐🦌🎄🍪🔔]/gu, '')].length;
-  const e = q.replace('= ?', '').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/');
-  return Function('return (' + e + ')')();
-};
-const right1 = async () => clickRight('#choices', solve1(await qOf('#choices')));
+// 화면에 뜬 식에 답을 넣어 양쪽을 따로 계산해 본다(수열 문제는 앱이 알려 준 답을 쓴다)
+const calc = (e) => Function('return (' + e.replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/') + ')')();
+const ans = () => p.evaluate(() => window.__sleighAnswer());
+async function solve1(q) {
+  const a = (await ans()).s1;
+  if (/=/.test(q)) { const [l, r] = q.replace('?', String(a)).split('='); if (calc(l) !== calc(r)) throw new Error('앱의 답이 식과 다름: ' + q + ' / ' + a); }
+  return a;
+}
+const right1 = async () => clickRight('#choices', await solve1(await qOf('#choices')));
 
 await p.click('.lv[data-lv="2"]'); await W(300);
 ok('난이도를 고르면 1단계', await p.isVisible('#scrS1'));
@@ -54,7 +57,7 @@ ok('1단계 화면이 넘치지 않음', await p.evaluate(() => document.documen
 
 // 오답 → 안 움직임
 await p.evaluate(() => { window.__tx.length = 0; });
-const q1 = await qOf('#choices'); const a1 = solve1(q1);
+const q1 = await qOf('#choices'); const a1 = await solve1(q1);
 for (const b of await p.$$('#choices button')) { if ((await b.textContent()).trim() !== String(a1)) { await b.click(); break; } }
 await W(500);
 ok('오답이면 썰매가 안 움직임', await p.evaluate(() => window.__tx.every(v => v === 0)));
@@ -116,17 +119,16 @@ ok('◀ 만 눌러도 왼쪽으로 돌며 전진', lf.m === 650 && lf.st === -12
 await p.mouse.up(); await W(300);
 ok('◀ 떼면 정지', await p.evaluate(() => window.__tx.slice(-2).every(v => v === 0)));
 
-const SANTA = [...fs.readFileSync(path.join(WEB, 'js', 'sleigh.js'), 'utf8').matchAll(/\{ q: '([^']+)', a: (\d+) \}/g)];
-const santaAns = (t) => { const m = SANTA.find(x => x[1] === t); return m ? +m[2] : null; };
+const santaAns = async () => (await ans()).s2;
 await p.click('#askQ'); await W(300);
 ok('산타 문제 창이 뜸', await p.isVisible('#qModal'));
 const mt = await qOf('#mChoices');
-ok('산타 문제가 문제표에 있음', santaAns(mt) != null, mt);
+ok('산타 문제의 답이 보기에 있음', (await p.textContent('#mChoices')).includes(String(await santaAns())), mt);
 await p.evaluate(() => { window.__tx.length = 0; });
 await press(300);
 ok('창이 떠 있으면 ▲ 를 눌러도 안 감(S2)', await p.evaluate(() => window.__tx.every(v => v === 0)));
 await p.mouse.up();
-await clickRight('#mChoices', santaAns(mt)); await W(1500);
+await clickRight('#mChoices', await santaAns()); await W(1500);
 ok('맞히면 속도 650 → 550', (await p.textContent('#spdNum')).trim() === '550');
 ok('창이 닫힘', !(await p.isVisible('#qModal')));
 await p.evaluate(() => { window.__tx.length = 0; });
@@ -137,7 +139,7 @@ await p.mouse.up(); await W(200);
 for (let i = 0; i < 5; i++) {
   if (await p.isDisabled('#askQ')) break;
   await p.click('#askQ'); await W(250);
-  await clickRight('#mChoices', santaAns(await qOf('#mChoices'))); await W(1400);
+  await clickRight('#mChoices', await santaAns()); await W(1400);
 }
 ok('최저 속도 350 에서 멈춤', (await p.textContent('#spdNum')).trim() === '350');
 ok('최저 속도면 문제 버튼이 꺼짐', await p.isDisabled('#askQ'));

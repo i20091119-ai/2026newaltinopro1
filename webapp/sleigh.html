@@ -98,8 +98,6 @@
   .quiz{display:flex;flex-direction:column;gap:12px;justify-content:center;align-items:center;text-align:center;padding-top:24px}
   .quiz .tag{color:var(--mut);font-size:1.15rem}
   .q{font-size:3rem;font-weight:700;line-height:1.25;margin:0;min-height:1.3em;word-break:keep-all}
-  .q.pic{font-size:3.6rem;letter-spacing:2px}
-  .q.pic.small{font-size:2.9rem}
   .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;max-width:640px}
   .choices button{font-family:inherit;font-weight:700;font-size:2.6rem;padding:24px 0;border-radius:20px;border:3px solid var(--line);
     background:#fff;color:var(--ink);box-shadow:0 6px 0 #e6d6bf;cursor:pointer}
@@ -146,7 +144,9 @@
   .sheet::before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(135deg,var(--green) 0 14px,#fff 14px 28px)}
   .sheet h3{margin:6px 0 4px;font-size:1.2rem;color:var(--green2)}
   .sheet h3 .santaImg{height:60px;vertical-align:middle;margin-right:8px}
-  .sheet .q{font-size:1.75rem;margin:10px 0 18px}
+  .sheet .q{font-size:1.75rem;margin:10px 0 18px;word-break:keep-all}
+  .sheet .fact{font-size:1.15rem;line-height:1.5;margin:10px 0 0;padding:10px 16px;border-radius:14px;background:#fff4dc;color:#6a4a10;word-break:keep-all;text-align:left}
+  .sheet .fact::before{content:'📜 '}
   .set{width:min(980px,96vw);text-align:left;max-height:94vh}
   .set h3{margin:4px 0 10px}
   .setgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -279,6 +279,7 @@
 <div class="modal hidden" id="qModal">
   <div class="sheet">
     <h3><img class="santaImg" src="assets/sleigh/sleigh.webp" alt="">산타 문제</h3>
+    <p class="fact hidden" id="mqFact"></p>
     <p class="q" id="mqText">?</p>
     <div class="choices" id="mChoices" style="margin:0 auto"></div>
     <p class="msg" id="mqMsg" style="margin-top:12px"></p>
@@ -332,6 +333,7 @@
 <script src="js/dotmatrix.js"></script>
 <script src="js/transport.js"></script>
 <script src="js/kit.js"></script>
+<script src="js/sleigh-problems.js"></script>
 <script src="js/sleigh.js"></script>
 </body>
 </html>

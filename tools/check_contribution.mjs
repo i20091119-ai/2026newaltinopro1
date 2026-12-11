@@ -26,7 +26,7 @@ const SHARED_GLOBS = [
   'webapp/home.html', 'webapp/mode1.html', 'webapp/tag.html', 'webapp/park.html', 'webapp/index.html',
   'webapp/js/code.js', 'webapp/js/tag.js', 'webapp/js/park.js', 'webapp/js/update.js',
   // 행사용 앱(겨울수학왕국 루돌프 썰매)
-  'webapp/sleigh.html', 'webapp/js/sleigh.js', 'tests/sleigh.mjs',
+  'webapp/sleigh.html', 'webapp/js/sleigh.js', 'webapp/js/sleigh-problems.js', 'tests/sleigh.mjs', 'tests/sleigh-problems.mjs',
 ];
 const SHARED_DIRS = ['android', '.github', 'webapp/fonts', 'webapp/sounds'];
 const SOUND_OK = new Set([37, 39, 41, 42, 44, 46, 48, 49]);   // 실측된 8음
