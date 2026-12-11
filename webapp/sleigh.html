@@ -60,7 +60,8 @@
 
   /* 처음 화면 */
   #scrHome{flex:1;display:grid;grid-template-columns:1.05fr 1fr;gap:16px;min-height:0}
-  .hero{display:flex;flex-direction:column;justify-content:center;gap:12px;color:#fff;padding-left:8px}
+  /* 글자는 위쪽 어두운 하늘에 두고, 아래 눈 언덕에 걸리지 않게 위에서부터 쌓는다 */
+  .hero{display:flex;flex-direction:column;justify-content:flex-start;gap:12px;color:#fff;padding:2vh 0 0 8px}
   .hero .art{font-size:5.2rem;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
   .hero .art img{height:clamp(120px,24vh,200px);display:block}
   .brand .deerImg{height:46px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
@@ -68,7 +69,7 @@
   .hero h2 em{font-style:normal;color:var(--gold)}
   .hero p{margin:0;font-size:1.05rem;opacity:.9}
   .howto{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
-  .howto li{background:rgba(255,255,255,.12);border-radius:14px;padding:9px 14px;font-size:1.02rem}
+  .howto li{background:rgba(8,18,48,.78);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:9px 14px;font-size:1.02rem}
   .howto b{color:var(--gold);margin-right:6px}
   .levels{display:flex;flex-direction:column;gap:12px;justify-content:center}
   .levels h3{margin:6px 0 2px;font-size:1.25rem}
@@ -180,7 +181,6 @@
   <!-- 처음 화면 -->
   <section id="scrHome">
     <div class="hero">
-      <span class="logo big"><img src="assets/gnmc-logo.png" alt="경상남도교육청 경남수학문화관"></span>
       <div class="art"><img src="assets/sleigh/mascot-sleigh.webp" alt="문화관 친구가 탄 썰매"></div>
       <h2>산타의 <em>썰매</em>를<br>움직여 볼까요?</h2>
       <ul class="howto">
